@@ -1,0 +1,58 @@
+# TacticalPulse v6-C8: the web app ("main") and the recruitment service, each with its own database.
+#
+#   export TFA_INTERNAL_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+#   docker compose up --build                  # then open http://127.0.0.1:5000
+#
+# Nothing secret is written in this file: every value with ${...} comes from your shell environment (or from a .env
+# file next to this one, which is never committed, zipped or copied into an image). TFA_INTERNAL_SECRET is required and
+# must be the same for both services; the Databricks variables are optional (without them Recruitment says so).
+name: tacticalpulse
+
+services:
+  recruitment:
+    build:
+      context: .
+      dockerfile: recruitment/Dockerfile
+    image: tacticalpulse-recruitment:v6-C8
+    environment:
+      TFA_INTERNAL_SECRET: "${TFA_INTERNAL_SECRET:?Set TFA_INTERNAL_SECRET to the same random value for both services (README v6-C8)}"
+      TFA_MAIN_URL: "http://main:5000"
+      DATABRICKS_HOST: "${DATABRICKS_HOST:-}"
+      DATABRICKS_HTTP_PATH: "${DATABRICKS_HTTP_PATH:-}"
+      DATABRICKS_TOKEN: "${DATABRICKS_TOKEN:-}"
+      RECRUITMENT_TABLE: "${RECRUITMENT_TABLE:-}"
+    volumes:
+      - recruitment-data:/app/data
+    networks:
+      - tfa
+    ports:
+      - "127.0.0.1:5001:5001"
+    init: true                 # a small init process: stop signals reach Python, finished processes are reaped
+    restart: unless-stopped
+
+  main:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tacticalpulse-main:v6-C8
+    environment:
+      TFA_INTERNAL_SECRET: "${TFA_INTERNAL_SECRET:?Set TFA_INTERNAL_SECRET to the same random value for both services (README v6-C8)}"
+      TFA_RECRUITMENT_URL: "http://recruitment:5001"
+    volumes:
+      - ".:/app"
+      - main-data:/app/data
+    networks:
+      - tfa
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - recruitment            # started first; the site still starts and works when recruitment is down
+    init: true
+    restart: unless-stopped
+    
+volumes:
+  main-data:                   # football.db and the session key file of the web app
+  recruitment-data:            # recruitment.db
+
+networks:
+  tfa:

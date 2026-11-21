@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Score | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html" aria-current="page">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="sim-heading">
+      <h1>Live Score</h1>
+      <p>Scores from around the leagues.</p>
+    </header>
+    <section class="sim-card soon-card" aria-labelledby="soon-title">
+      <h2 id="soon-title">Coming soon</h2>
+      <p>Live scores are not connected yet. Your own league's results and fixtures are on the League page, and you can coach a match live from there.</p>
+      <div class="mg-actions soon-actions">
+        <a class="sim-btn" href="league.html">Open League</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

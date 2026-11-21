@@ -1,0 +1,2 @@
+# The web app (service "main", v6-C8). Its Docker image installs this file only.
+flask>=3.0

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Match report | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="sim-heading">
+      <span id="mt-tag" class="mg-tier" hidden></span>
+      <h1 id="mt-title">Match report</h1>
+      <p id="mt-intro">The whole match, minute by minute, replayed from its stored seed.</p>
+    </header>
+    <div id="mt-error" class="sim-error" role="alert" hidden></div>
+
+    <!-- Scoreboard -->
+    <section id="scoreboard" class="sim-card sim-scoreboard" aria-label="Scoreboard" hidden>
+      <div class="sim-score-row">
+        <div class="sim-score-team sim-right"><h2 id="sb-home">Home</h2><span id="sb-home-formation" class="sim-chip"></span></div>
+        <div class="sim-score-mid">
+          <div class="sim-score"><span id="sb-home-score">0</span><span class="sim-colon">:</span><span id="sb-away-score">0</span></div>
+          <div class="sim-clock"><span id="sb-minute">0</span>'<span id="sb-stoppage" class="sim-stoppage" hidden></span></div>
+        </div>
+        <div class="sim-score-team"><h2 id="sb-away">Away</h2><span id="sb-away-formation" class="sim-chip"></span></div>
+      </div>
+      <div class="sim-progress" aria-hidden="true"><div id="sb-progress"></div></div>
+      <div class="sim-controls">
+        <div>
+          <button type="button" id="btn-play" class="sim-small-btn">Pause</button>
+          <button type="button" id="btn-restart" class="sim-small-btn">Watch again</button>
+        </div>
+        <div class="sim-speeds" role="group" aria-label="Playback speed">
+          Speed
+          <button type="button" class="sim-small-btn" data-speed="1">1x</button>
+          <button type="button" class="sim-small-btn is-active" data-speed="2">2x</button>
+          <button type="button" class="sim-small-btn" data-speed="5">5x</button>
+          <button type="button" class="sim-small-btn" data-speed="0">Instant</button>
+        </div>
+        <div class="sim-seedinfo">Seed <strong id="sb-seed">-</strong></div>
+      </div>
+      <p id="sb-referee" class="sim-muted sim-small"></p>
+    </section>
+
+    <!-- Commentary + stats -->
+    <div id="live" class="sim-grid" hidden>
+      <section class="sim-card" aria-labelledby="comm-title">
+        <h2 id="comm-title">Commentary</h2>
+        <div id="feed" class="sim-feed" aria-live="polite"></div>
+      </section>
+      <section class="sim-card" id="stats-card" aria-labelledby="stats-title" hidden>
+        <h2 id="stats-title">Match statistics</h2>
+        <table class="sim-stats">
+          <thead><tr><th id="st-home">Home</th><th>&nbsp;</th><th id="st-away">Away</th></tr></thead>
+          <tbody id="stats-body"></tbody>
+        </table>
+        <div class="sim-poss">
+          <div class="sim-poss-labels"><span id="poss-home"></span><span>Possession</span><span id="poss-away"></span></div>
+          <div class="sim-poss-bar"><div id="poss-bar-home"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Lineups -->
+    <section id="report" class="sim-card" aria-labelledby="report-title" hidden>
+      <h2 id="report-title">Squads and player performance</h2>
+      <div class="sim-two">
+        <div><h3 id="rp-home"></h3><div id="rp-home-list" class="sim-players"></div></div>
+        <div><h3 id="rp-away"></h3><div id="rp-away-list" class="sim-players"></div></div>
+      </div>
+    </section>
+
+    <!-- Tactics used and their impact -->
+    <section id="tactics-report" class="sim-card" aria-labelledby="tr-title" hidden>
+      <h2 id="tr-title">Tactics impact</h2>
+      <div id="tr-body" class="sim-two"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/match.js"></script>
+</body>
+</html>

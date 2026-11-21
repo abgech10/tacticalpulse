@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>League | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html" aria-current="page">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="mg-hero">
+      <span id="tier-badge" class="mg-tier" hidden></span>
+      <h1 id="league-title">League</h1>
+      <p id="league-sub">Your league table, your next match and your notifications.</p>
+      <p id="league-meta" class="mg-hero-meta" hidden></p>
+      <div id="season-progress-wrap" hidden>
+        <div class="mg-progress" aria-hidden="true"><div id="season-progress"></div></div>
+        <span id="season-progress-label" class="mg-progress-label"></span>
+      </div>
+    </header>
+    <section id="no-league" class="sim-card" hidden>
+      <h2>You are not in a league yet</h2>
+      <p id="no-league-text" class="sim-muted"></p>
+      <div class="mg-actions" style="margin: var(--space-3) 0 0">
+        <a id="to-squad" class="sim-btn" href="squad.html">Build my squad</a>
+        <button id="join-btn" class="sim-btn" type="button" hidden>Join a league</button>
+      </div>
+    </section>
+    <section id="open-league" class="sim-card" hidden>
+      <h2>Waiting for the season to start</h2>
+      <p class="sim-muted">Leagues have 8 clubs. Other managers of your division can still join. When you start, the
+        empty places are filled with real clubs from your division's rating band.</p>
+      <ul id="open-members" class="mg-notes" style="margin:var(--space-3) 0"></ul>
+      <button id="start-btn" class="sim-btn" type="button">Start the season</button>
+    </section>
+    <div id="league-main" class="mg-grid" hidden>
+      <div style="display:grid; gap:var(--space-5)">
+        <section class="sim-card" aria-labelledby="next-title">
+          <h2 id="next-title"><span class="mg-h-icon">⚽</span><span id="next-title-text">Next match</span></h2>
+          <div id="next-match" class="mg-next"></div>
+        </section>
+        <section id="scout-card" class="sim-card" aria-labelledby="scout-title" hidden>
+          <h2 id="scout-title"><span class="mg-h-icon">🔭</span>Scout report</h2>
+          <div id="scout-body"></div>
+        </section>
+        <section class="sim-card" aria-labelledby="table-title">
+          <h2 id="table-title"><span class="mg-h-icon">📊</span>Table</h2>
+          <div class="mg-table-wrap">
+            <table class="mg-table">
+              <thead><tr><th class="num">#</th><th>Club</th><th class="num">P</th><th class="num">W</th><th class="num">D</th>
+                <th class="num">L</th><th class="num">GD</th><th class="num">Pts</th><th>Form</th></tr></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+          <p class="sim-muted sim-small mg-club-hint">Open a computer club (BOT) to see its players and how they changed this
+            season: every player in the game ages and grows at the season end.</p>
+        </section>
+        <section class="sim-card" aria-labelledby="fix-title">
+          <h2 id="fix-title"><span class="mg-h-icon">🗓️</span>Fixtures and results</h2>
+          <label for="md-select" class="sim-muted sim-small">Matchday</label>
+          <select id="md-select" class="mg-btn-secondary" style="margin:var(--space-1) 0 var(--space-2)"></select>
+          <div id="fixture-list"></div>
+        </section>
+      </div>
+      <div style="display:grid; gap:var(--space-5)">
+        <section class="sim-card" aria-labelledby="tactics-title">
+          <h2 id="tactics-title"><span class="mg-h-icon">🧠</span>Tactics</h2>
+          <div class="tc-pitch-wrap">
+            <svg id="pitch" class="tc-pitch" viewBox="0 0 100 140" role="group" aria-label="Your team on the pitch. Select a player, then another spot or a bench player, to swap them."></svg>
+            <p id="pitch-caption" class="tc-caption" aria-live="polite">Drag a player onto another spot to swap them, or tap one and then another. Keyboard: Tab to a player, Enter, Tab to a spot, Enter.</p>
+            <div class="tc-bench-wrap">
+              <span class="tc-bench-title">Bench</span>
+              <div id="tc-bench" class="tc-bench" role="group" aria-label="Bench players"></div>
+            </div>
+            <div class="tc-pitch-actions">
+              <span id="tc-unsaved" class="tc-unsaved" hidden>Not saved yet</span>
+              <button id="tc-reset" class="mg-btn-secondary" type="button">Reset to auto</button>
+              <button id="tc-save-xi" class="sim-btn" type="button" style="margin:0">Save</button>
+            </div>
+          </div>
+          <div class="mg-form tc-controls">
+            <label for="lu-formation">Formation</label>
+            <select id="lu-formation"></select>
+            <p class="sim-muted sim-small tc-roles-note">Roles are options, not commands: a player tries his role more
+              often, and his attributes decide how often it works.</p>
+            <fieldset class="tc-line-group"><legend>Defence</legend>
+              <div id="tc-fb-group" class="tc-pair">
+                <div><label for="tc-fbl">Left-back</label>
+                  <select id="tc-fbl"><option value="default">Balanced</option><option value="overlapping">Overlap</option>
+                    <option value="underlapping">Underlap</option><option value="inverted">Invert</option>
+                    <option value="stay_back_three">Stay back (back three)</option></select></div>
+                <div><label for="tc-fbr">Right-back</label>
+                  <select id="tc-fbr"><option value="default">Balanced</option><option value="overlapping">Overlap</option>
+                    <option value="underlapping">Underlap</option><option value="inverted">Invert</option>
+                    <option value="stay_back_three">Stay back (back three)</option></select></div>
+              </div>
+              <div class="tc-pair">
+                <div id="tc-cb-group"><label for="tc-cb">Centre-back style</label>
+                  <select id="tc-cb"><option value="default">Balanced</option><option value="ball_playing">Ball-playing</option>
+                    <option value="stopper">Stoppers</option></select></div>
+                <div><label for="tc-cbd">Centre-backs on the ball</label>
+                  <select id="tc-cbd"><option value="default">Balanced</option><option value="build_up">Build-up</option>
+                    <option value="release_medium">Release a medium ball</option><option value="clear_long">Clear long</option></select></div>
+              </div>
+              <p id="tc-fb-note" class="sim-muted sim-small" hidden>Full-back roles and centre-back style need a back four.</p>
+            </fieldset>
+            <fieldset class="tc-line-group"><legend>Midfield</legend>
+              <div class="tc-pair">
+                <div><label for="tc-dmm">6/8: marking</label>
+                  <select id="tc-dmm"><option value="default">Balanced</option><option value="zonal">Zonal</option>
+                    <option value="man">Man marking</option></select></div>
+                <div><label for="tc-dmp">6/8: passing</label>
+                  <select id="tc-dmp"><option value="default">Balanced</option><option value="vertical">Vertical pass</option>
+                    <option value="retain">Retain</option><option value="long_ball">Long ball</option></select></div>
+              </div>
+              <div><label for="tc-cam">Creative midfielder (10)</label>
+                <select id="tc-cam"><option value="default">Balanced</option><option value="drift_wide">Drift wide</option>
+                  <option value="stay_central">Stay central</option><option value="free_roam">Free roam</option>
+                  <option value="third_midfielder">Join as third midfielder</option></select></div>
+              <p id="tc-cam-note" class="sim-muted sim-small" hidden>"Join as third midfielder" only exists in 4-5-1,
+                3-5-2 and 4-4-2 (played as 4-2-3-1, 3-4-1-2 and the diamond).</p>
+            </fieldset>
+            <fieldset class="tc-line-group"><legend>Attack</legend>
+              <div id="tc-wing-group">
+                <div class="tc-pair">
+                  <div><label for="tc-wls">Left winger</label>
+                    <select id="tc-wls"><option value="default">Balanced</option><option value="dribble">Dribble</option>
+                      <option value="early_cross">Early cross</option><option value="accurate_pass">Accurate pass</option></select></div>
+                  <div><label for="tc-wlw">Left winger width</label>
+                    <select id="tc-wlw"><option value="default">Balanced</option><option value="wide">Wide</option>
+                      <option value="narrow">Narrow</option></select></div>
+                </div>
+                <div class="tc-pair">
+                  <div><label for="tc-wrs">Right winger</label>
+                    <select id="tc-wrs"><option value="default">Balanced</option><option value="dribble">Dribble</option>
+                      <option value="early_cross">Early cross</option><option value="accurate_pass">Accurate pass</option></select></div>
+                  <div><label for="tc-wrw">Right winger width</label>
+                    <select id="tc-wrw"><option value="default">Balanced</option><option value="wide">Wide</option>
+                      <option value="narrow">Narrow</option></select></div>
+                </div>
+              </div>
+              <p id="tc-wing-note" class="sim-muted sim-small" hidden>This formation has no wingers.</p>
+              <div><label for="tc-st">Striker</label>
+                <select id="tc-st"><option value="default">Out-and-out 9</option><option value="false_nine">False 9</option></select></div>
+            </fieldset>
+            <fieldset class="tc-line-group"><legend>Team</legend>
+              <div class="tc-pair">
+                <div><label for="tc-line">Defensive line</label>
+                  <select id="tc-line"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+                <div><label for="tc-press">Pressing</label>
+                  <select id="tc-press"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+              </div>
+            </fieldset>
+          </div>
+          <div id="tc-warnings" class="tc-warnings" role="status" aria-live="polite"></div>
+          <h3 class="mg-sub" style="margin-top:var(--space-3)">What this setup does</h3>
+          <ul id="tc-lines" class="tc-lines"><li class="sim-muted">Balanced setup: no tactical bets.</li></ul>
+          <h3 class="mg-sub">Zone map <span id="zone-vs" class="sim-muted" style="text-transform:none;letter-spacing:0"></span></h3>
+          <div id="zone-map" class="tc-zones" aria-live="polite"></div>
+          <button id="tc-save" class="sim-btn" type="button">Save tactics</button>
+        </section>
+        <section class="sim-card" aria-labelledby="lineup-title">
+          <h2 id="lineup-title"><span class="mg-h-icon">📋</span>Lineup</h2>
+          <p id="lu-count" class="sim-muted sim-small" style="margin-top:var(--space-2)"></p>
+          <div id="lu-players"></div>
+          <div class="mg-actions" style="margin: var(--space-3) 0 0">
+            <button id="lu-auto" class="mg-btn-secondary" type="button">Pick best XI</button>
+            <button id="lu-save" class="sim-btn" type="button" style="margin:0">Save lineup</button>
+          </div>
+        </section>
+        <section class="sim-card" aria-labelledby="notes-title">
+          <h2 id="notes-title"><span class="mg-h-icon">🔔</span>Notifications</h2>
+          <ul id="notes" class="mg-notes"></ul>
+          <div class="mg-actions notes-actions">
+            <button id="notes-read" class="mg-btn-secondary" type="button">Mark all as read</button>
+            <a class="mg-btn-secondary" href="message.html">All messages</a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section id="divisions-card" class="sim-card" aria-labelledby="divisions-title" hidden>
+      <h2 id="divisions-title"><span class="mg-h-icon">🪜</span>Divisions</h2>
+      <p class="sim-muted sim-small">Every team is placed by its rating, the average overall of its best XI, at the start
+        of each season: a better squad moves you up, a weaker one down. The average is the clubs' in each division. A
+        title is worth more in a higher division.</p>
+      <ul id="dv-list" class="dv-list" style="margin-top:var(--space-3)"></ul>
+    </section>
+    <section id="honours" class="sim-card" aria-labelledby="honours-title" hidden>
+      <h2 id="honours-title"><span class="mg-h-icon">🏆</span>Trophy cabinet</h2>
+      <div id="hon-stats" class="mg-honours-top"></div>
+      <p id="hon-titles" class="mg-titles"></p>
+      <div id="hon-trophies" class="mg-trophies"></div>
+      <h3 class="mg-sub">Achievements</h3>
+      <div id="hon-badges" class="mg-badges"></div>
+      <h3 class="mg-sub" style="margin-top:var(--space-4)">Past seasons</h3>
+      <div class="mg-table-wrap">
+        <table class="mg-table">
+          <thead><tr><th>League</th><th class="num">Pos</th><th class="num">W</th><th class="num">D</th><th class="num">L</th>
+            <th class="num">Goals</th><th class="num">Pts</th></tr></thead>
+          <tbody id="hon-history"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- v6-C8c: a computer club's players, with their change since the season start -->
+    <dialog id="club-dialog" class="mg-club-dialog" aria-labelledby="club-title">
+      <div class="rc-card-head">
+        <h2 id="club-title">Club</h2>
+        <button type="button" id="club-close" class="rc-close" aria-label="Close">×</button>
+      </div>
+      <div id="club-body"></div>
+    </dialog>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tactics.js"></script>
+  <script src="js/league.js"></script>
+</body>
+</html>

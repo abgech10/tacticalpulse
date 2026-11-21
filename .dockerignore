@@ -1,0 +1,26 @@
+# Kept out of every image build (both services build from this folder). Databases, the session key file, .env and
+# Python caches never go into an image; neither do the tests, the docs or the development tools.
+.venv
+**/.venv
+venv
+*.db
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+secret_key
+**/secret_key
+.env
+**/.env
+__pycache__
+**/__pycache__
+**/*.pyc
+tests/
+recruitment/tests/
+recruitment/data/
+docs/
+notebooks/
+tools/
+.git
+*.zip
+**/*.zip

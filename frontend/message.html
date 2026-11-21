@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messages | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html" aria-current="page">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="sim-heading">
+      <h1>Messages</h1>
+      <p>Your match results, live matches waiting for a decision, and league news.</p>
+    </header>
+
+    <section class="sim-card ms-card" aria-labelledby="ms-title">
+      <h2 id="ms-title" class="rc-sr">Message groups</h2>
+      <div class="ms-tabs" role="tablist" aria-label="Message groups">
+        <button type="button" role="tab" class="ms-tab" id="ms-tab-matches" data-group="matches" aria-controls="ms-panel" aria-selected="true">
+          Matches <span class="ms-count" data-count="matches"></span></button>
+        <button type="button" role="tab" class="ms-tab" id="ms-tab-live" data-group="live" aria-controls="ms-panel" aria-selected="false" tabindex="-1">
+          Live <span class="ms-count" data-count="live"></span></button>
+        <button type="button" role="tab" class="ms-tab" id="ms-tab-news" data-group="news" aria-controls="ms-panel" aria-selected="false" tabindex="-1">
+          League news <span class="ms-count" data-count="news"></span></button>
+      </div>
+      <div id="ms-panel" role="tabpanel" aria-labelledby="ms-tab-matches" class="ms-panel">
+        <div class="ms-head">
+          <p id="ms-summary" class="sim-muted sim-small" aria-live="polite"></p>
+          <button id="ms-read-all" class="mg-btn-secondary rc-small" type="button" hidden>Mark all as read</button>
+        </div>
+        <ul id="ms-list" class="ms-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/messages.js"></script>
+</body>
+</html>

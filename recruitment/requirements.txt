@@ -1,0 +1,4 @@
+# The recruitment service (v6-C8). Its Docker image installs this file only.
+flask>=3.0
+# Reads the owner's model scores from Databricks (optional: the service starts and runs without it)
+databricks-sql-connector>=3.0.0

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live match | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html" aria-current="page">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="mg-hero">
+      <span class="mg-tier tier-Pro">Live coaching</span>
+      <h1 id="lv-title">Live match</h1>
+      <p id="lv-sub">Your assistant will stop the match at 60', 75' and when you concede.</p>
+    </header>
+    <div id="lv-error" class="sim-error" role="alert" hidden></div>
+
+    <!-- v6-C7d: the home page sends a manager with a match due straight here; it kicks off when he says so -->
+    <section id="lv-kickoff" class="sim-card" aria-labelledby="lv-kickoff-title" hidden>
+      <h2 id="lv-kickoff-title"><span class="mg-h-icon">⚽</span><span id="lv-kickoff-heading">Your next match</span></h2>
+      <p id="lv-kickoff-text" class="mg-result"></p>
+      <p class="sim-muted sim-small">Your saved lineup and tactics play. Live, your assistant stops the match at 60', 75'
+        and when you concede, and you decide what changes.</p>
+      <div class="mg-actions lv-start" style="margin:var(--space-3) 0">
+        <button id="lv-kickoff-live" class="sim-btn" type="button">Kick off live</button>
+        <button id="lv-kickoff-instant" class="mg-btn-secondary" type="button">Play instantly</button>
+      </div>
+      <a href="squad.html" class="sim-small mt-link">Go to My Team instead</a>
+    </section>
+
+    <section id="lv-board" class="sim-card sim-scoreboard" aria-label="Scoreboard" hidden>
+      <div class="sim-score-row">
+        <div class="sim-score-team sim-right"><h2 id="lv-home">Home</h2></div>
+        <div class="sim-score-mid">
+          <div class="sim-score"><span id="lv-hs">0</span><span class="sim-colon">:</span><span id="lv-as">0</span></div>
+          <div class="sim-clock"><span id="lv-min">0</span>'</div>
+        </div>
+        <div class="sim-score-team"><h2 id="lv-away">Away</h2></div>
+      </div>
+      <div class="sim-progress" aria-hidden="true"><div id="lv-progress"></div></div>
+      <div class="lv-momentum" aria-label="Possession">
+        <span id="lv-poss-h">50%</span><div class="lv-bar"><div id="lv-poss-bar"></div></div><span id="lv-poss-a">50%</span>
+      </div>
+      <p id="lv-mom" class="lv-mom-line" aria-live="polite"></p>
+    </section>
+
+    <div id="lv-grid" class="sim-grid" hidden>
+      <section class="sim-card" aria-labelledby="lv-feed-title">
+        <h2 id="lv-feed-title"><span class="mg-h-icon">📣</span>Commentary</h2>
+        <div id="lv-feed" class="sim-feed" aria-live="polite"></div>
+      </section>
+      <section class="sim-card" aria-labelledby="lv-dec-title">
+        <h2 id="lv-dec-title"><span class="mg-h-icon">🧠</span>Your decisions</h2>
+        <ul id="lv-decisions" class="lv-decisions"><li class="sim-muted">No decisions yet.</li></ul>
+      </section>
+    </div>
+
+    <section id="lv-report" class="sim-card" aria-labelledby="lv-report-title" hidden>
+      <h2 id="lv-report-title"><span class="mg-h-icon">🏁</span>Full time</h2>
+      <p id="lv-final" class="mg-result"></p>
+      <h3 class="mg-sub">Decisions</h3>
+      <ul id="lv-report-decisions" class="lv-decisions"></ul>
+      <h3 class="mg-sub">Tactics impact</h3>
+      <div id="lv-impact"></div>
+      <div class="mg-actions" style="margin:var(--space-3) 0 0">
+        <a id="lv-replay" class="mg-btn-secondary" href="#">Watch the full match</a>
+        <a class="sim-btn" href="league.html" style="margin:0">Back to my league</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="coach" class="lv-dialog" aria-labelledby="coach-title">
+    <div class="lv-assistant">
+      <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#2b4158"/>
+        <circle cx="32" cy="26" r="11" fill="#f2c9a0"/>
+        <path d="M21 22 q11 -12 22 0 v-4 q-11 -9 -22 0z" fill="#3b2a20"/>
+        <path d="M12 58 q20 -22 40 0z" fill="#f9c23c"/>
+        <rect x="28" y="38" width="8" height="5" fill="#f2c9a0"/>
+        <circle cx="28" cy="26" r="1.4" fill="#222"/><circle cx="36" cy="26" r="1.4" fill="#222"/>
+        <path d="M28 31 q4 3 8 0" stroke="#222" stroke-width="1.4" fill="none"/>
+      </svg>
+      <div>
+        <h2 id="coach-title">Assistant manager</h2>
+        <p id="coach-situation" class="lv-situation"></p>
+      </div>
+    </div>
+    <div id="coach-options" class="lv-options"></div>
+    <div id="coach-picker" class="lv-picker" role="group" aria-labelledby="coach-picker-title" hidden>
+      <h3 id="coach-picker-title">Change a player</h3>
+      <p class="sim-small sim-muted">Same line only: a defender for a defender, a midfielder for a midfielder, an attacker
+        for an attacker, a goalkeeper for a goalkeeper. Nothing changes until you press Confirm.</p>
+      <div class="lv-picker-grid">
+        <label class="lv-pick"><span>Take off</span><select id="pick-off"></select></label>
+        <label class="lv-pick"><span>Bring on</span><select id="pick-on"></select></label>
+      </div>
+      <p id="pick-preview" class="lv-pick-preview" aria-live="polite"></p>
+      <p id="pick-error" class="lv-pick-error" role="alert" hidden></p>
+      <div class="lv-picker-actions">
+        <button id="pick-confirm" class="sim-btn" type="button" disabled>Confirm</button>
+        <button id="pick-cancel" class="mg-btn-secondary" type="button">Cancel</button>
+      </div>
+    </div>
+    <div id="coach-thinking" class="lv-thinking" hidden>Replaying the rest of the match 100 to 300 times for every option...</div>
+    <div id="coach-verdict" class="lv-verdict" hidden>
+      <p id="coach-call" class="lv-call"></p>
+      <p id="coach-reason" class="sim-small"></p>
+      <button id="coach-continue" class="sim-btn" type="button">Continue the match</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+    <script src="js/live.js"></script>
+</body>
+</html>

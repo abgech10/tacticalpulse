@@ -1,0 +1,180 @@
+{
+ "made_by": "build v6-C5b (tfa_v6C5b.zip): seed_database + create_app on a fresh file",
+ "schema_version": "7",
+ "objects": [
+  [
+   "index",
+   "idx_decisions_lookup",
+   "tactical_decisions",
+   "CREATE INDEX idx_decisions_lookup ON tactical_decisions(opponent_style, phase, option_chosen)"
+  ],
+  [
+   "index",
+   "idx_decisions_one_per_pause",
+   "tactical_decisions",
+   "CREATE UNIQUE INDEX idx_decisions_one_per_pause ON tactical_decisions(fixture_id, user_id, phase, minute)"
+  ],
+  [
+   "index",
+   "idx_fixtures_league",
+   "fixtures",
+   "CREATE INDEX idx_fixtures_league ON fixtures(league_id, matchday)"
+  ],
+  [
+   "index",
+   "idx_member_user_any",
+   "league_members",
+   "CREATE INDEX idx_member_user_any ON league_members(user_id)"
+  ],
+  [
+   "index",
+   "idx_notifications_user",
+   "notifications",
+   "CREATE INDEX idx_notifications_user ON notifications(user_id, is_read)"
+  ],
+  [
+   "index",
+   "idx_one_running_projection",
+   "projection_jobs",
+   "CREATE UNIQUE INDEX idx_one_running_projection ON projection_jobs(league_id) WHERE status = 'running'"
+  ],
+  [
+   "index",
+   "idx_players_team",
+   "players",
+   "CREATE INDEX idx_players_team ON players(team_id)"
+  ],
+  [
+   "index",
+   "idx_projections_state",
+   "projections",
+   "CREATE INDEX idx_projections_state ON projections(league_id, played, settings_key)"
+  ],
+  [
+   "table",
+   "championships",
+   "championships",
+   "CREATE TABLE championships (      -- the rules of a custom championship              [v6]\n    league_id    INTEGER PRIMARY KEY REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    creator_id   INTEGER NOT NULL REFERENCES users(id),\n    legs         INTEGER NOT NULL CHECK (legs IN (1, 2)),\n    points_win   INTEGER NOT NULL,\n    points_draw  INTEGER NOT NULL,\n    points_loss  INTEGER NOT NULL,\n    tiebreakers  TEXT NOT NULL,                  -- JSON list, 'name' always last\n    seed         INTEGER NOT NULL,               -- scheduler seed (the fixtures can be regenerated and checked)\n    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "coaches",
+   "coaches",
+   "CREATE TABLE coaches (\n    id       INTEGER PRIMARY KEY,\n    team_id  INTEGER NOT NULL UNIQUE REFERENCES teams(id),\n    name     TEXT NOT NULL,\n    rating   REAL NOT NULL\n)"
+  ],
+  [
+   "table",
+   "fantasy_leagues",
+   "fantasy_leagues",
+   "CREATE TABLE fantasy_leagues (   -- managers' leagues (`leagues` holds the real ones)\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    name        TEXT NOT NULL,\n    tier        TEXT NOT NULL,             -- Elite | Pro | Challenger (championships: Custom)\n    status      TEXT NOT NULL,             -- open | active | finished (championships: open = setup)\n    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    kind        TEXT NOT NULL DEFAULT 'league'   -- league | championship                       [v6]\n)"
+  ],
+  [
+   "table",
+   "fixtures",
+   "fixtures",
+   "CREATE TABLE fixtures (\n    id              INTEGER PRIMARY KEY AUTOINCREMENT,\n    league_id       INTEGER NOT NULL REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    matchday        INTEGER NOT NULL,\n    home_member_id  INTEGER NOT NULL REFERENCES league_members(id),\n    away_member_id  INTEGER NOT NULL REFERENCES league_members(id),\n    status          TEXT NOT NULL DEFAULT 'scheduled',   -- scheduled | played\n    home_score      INTEGER,\n    away_score      INTEGER,\n    seed            INTEGER,\n    result_json     TEXT,\n    played_at       TEXT,\n    home_tactics    TEXT,                  -- tactics snapshot at kickoff (JSON)            [v4]\n    away_tactics    TEXT                   --                                               [v4]\n)"
+  ],
+  [
+   "table",
+   "league_members",
+   "league_members",
+   "CREATE TABLE league_members (\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    league_id     INTEGER NOT NULL REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    user_id       INTEGER REFERENCES users(id),     -- set for a human manager\n    bot_team_id   INTEGER REFERENCES teams(id),     -- set for a bot (a real club)\n    display_name  TEXT NOT NULL,\n    CHECK ((user_id IS NULL) <> (bot_team_id IS NULL))\n)"
+  ],
+  [
+   "table",
+   "leagues",
+   "leagues",
+   "CREATE TABLE leagues (\n    id        INTEGER PRIMARY KEY,\n    name      TEXT NOT NULL UNIQUE,\n    strength  REAL NOT NULL            -- mean player overall / 10, used by the tactical evaluator\n)"
+  ],
+  [
+   "table",
+   "lineups",
+   "lineups",
+   "CREATE TABLE lineups (\n    user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n    formation    TEXT NOT NULL,\n    starter_ids  TEXT NOT NULL,            -- JSON list of 11 player ids\n    tactics      TEXT                      -- JSON Tactics (backend/tactics.py)            [v4]\n)"
+  ],
+  [
+   "table",
+   "live_matches",
+   "live_matches",
+   "CREATE TABLE live_matches (      -- a league match being coached live   [v4]\n    fixture_id     INTEGER PRIMARY KEY REFERENCES fixtures(id) ON DELETE CASCADE,\n    user_id        INTEGER NOT NULL REFERENCES users(id),\n    side           TEXT NOT NULL,                     -- home | away (the coaching manager's side)\n    seed           INTEGER NOT NULL,                  -- fixed at start, never re-rolled\n    referee_id     INTEGER NOT NULL,\n    decisions      TEXT NOT NULL DEFAULT '[]',        -- JSON list of {minute, option_id, change}\n    setup          TEXT,                              -- JSON: both sides + tactics + referee at start [v5]\n    status         TEXT NOT NULL DEFAULT 'running',   -- running | finished | abandoned\n    started_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updated_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "matches",
+   "matches",
+   "CREATE TABLE matches (\n    id              INTEGER PRIMARY KEY AUTOINCREMENT,\n    home_team_id    INTEGER NOT NULL REFERENCES teams(id),\n    away_team_id    INTEGER NOT NULL REFERENCES teams(id),\n    home_formation  TEXT NOT NULL,\n    away_formation  TEXT NOT NULL,\n    referee_id      INTEGER REFERENCES referees(id),\n    seed            INTEGER NOT NULL,\n    home_score      INTEGER NOT NULL,\n    away_score      INTEGER NOT NULL,\n    winner          TEXT NOT NULL,\n    result_json     TEXT NOT NULL,\n    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "meta",
+   "meta",
+   "CREATE TABLE meta (\n    key    TEXT PRIMARY KEY,\n    value  TEXT NOT NULL\n)"
+  ],
+  [
+   "table",
+   "notifications",
+   "notifications",
+   "CREATE TABLE notifications (\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    kind        TEXT NOT NULL,\n    text        TEXT NOT NULL,\n    link        TEXT,\n    is_read     INTEGER NOT NULL DEFAULT 0,\n    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "players",
+   "players",
+   "CREATE TABLE players (\n    id               INTEGER PRIMARY KEY,\n    team_id          INTEGER NOT NULL REFERENCES teams(id),\n    name             TEXT NOT NULL,\n    age              INTEGER NOT NULL,\n    nationality      TEXT,\n    role             TEXT NOT NULL,    -- Goalkeeper | Defender | Midfielder | Attacker\n    source_position  TEXT,             -- first position listed in the CSV (CB, CAM, ST ...)\n    rating           REAL NOT NULL,    -- overall / 10  (0-10)\n    stamina          REAL NOT NULL,    -- power_stamina / 10  (0-10)\n    aggression       INTEGER NOT NULL, -- 1 if mentality_aggression > 75\n    injury_prone     INTEGER NOT NULL, -- 1 if the 'Injury Prone' trait is present\n    conduct          INTEGER NOT NULL DEFAULT 1,\n    shirt_number     INTEGER NOT NULL,\n    overall          INTEGER NOT NULL,  -- 0-100 as in the CSV\n    value_eur        INTEGER NOT NULL,  -- market value in the CSV\n    price            REAL NOT NULL,     -- fantasy price in millions (services/pricing.py)\n    positions        TEXT,              -- all listed positions (\"RB, RWB, RM\")      [v4]\n    height_cm        INTEGER,           --                                            [v4]\n    attrs            TEXT,              -- JSON of the raw attributes behind the scores [v4]\n    ath_score        INTEGER,           -- athletic 0-100  (services/attributes.py)    [v4]\n    tech_score       INTEGER,           -- technical 0-100                              [v4]\n    def_score        INTEGER,           -- defensive/aerial 0-100                       [v4]\n    sofifa_id        INTEGER            -- id in the CSV, for future data refreshes     [v4]\n)"
+  ],
+  [
+   "table",
+   "projection_jobs",
+   "projection_jobs",
+   "CREATE TABLE projection_jobs (    -- season projection jobs                              [v7]\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    league_id     INTEGER NOT NULL REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    matchday      INTEGER NOT NULL,             -- completed matchdays when asked\n    played        INTEGER NOT NULL,             -- played fixtures when asked (the state key)\n    settings_key  TEXT NOT NULL,\n    settings      TEXT NOT NULL,\n    status        TEXT NOT NULL,                -- running | done | cancelled | failed\n    progress      REAL NOT NULL DEFAULT 0,\n    error         TEXT,\n    projection_id INTEGER,\n    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    finished_at   TEXT\n)"
+  ],
+  [
+   "table",
+   "projection_pairs",
+   "projection_pairs",
+   "CREATE TABLE projection_pairs (   -- cached score samples per pairing                  [v7]\n    league_id       INTEGER NOT NULL REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    home_member_id  INTEGER NOT NULL,\n    away_member_id  INTEGER NOT NULL,\n    signature       TEXT NOT NULL,              -- both clubs' lineups and tactics + engine settings\n    runs            INTEGER NOT NULL,\n    scores          TEXT NOT NULL,\n    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (league_id, home_member_id, away_member_id, signature)\n)"
+  ],
+  [
+   "table",
+   "projections",
+   "projections",
+   "CREATE TABLE projections (        -- finished projections (kept for the Analysis page)   [v7]\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    league_id     INTEGER NOT NULL REFERENCES fantasy_leagues(id) ON DELETE CASCADE,\n    matchday      INTEGER NOT NULL,\n    played        INTEGER NOT NULL,\n    settings_key  TEXT NOT NULL,\n    settings      TEXT NOT NULL,\n    result        TEXT NOT NULL,\n    job_id        INTEGER UNIQUE,\n    seconds       REAL,\n    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "referees",
+   "referees",
+   "CREATE TABLE referees (\n    id        INTEGER PRIMARY KEY,\n    name      TEXT NOT NULL,\n    rating    REAL NOT NULL,\n    patience  INTEGER NOT NULL\n)"
+  ],
+  [
+   "table",
+   "season_records",
+   "season_records",
+   "CREATE TABLE season_records (    -- one row per manager per finished season (honours)\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    league_id      INTEGER NOT NULL REFERENCES fantasy_leagues(id),\n    league_name    TEXT NOT NULL,\n    tier           TEXT NOT NULL,\n    club_name      TEXT NOT NULL,\n    position       INTEGER NOT NULL,\n    clubs          INTEGER NOT NULL,\n    played         INTEGER NOT NULL,\n    won            INTEGER NOT NULL,\n    drawn          INTEGER NOT NULL,\n    lost           INTEGER NOT NULL,\n    goals_for      INTEGER NOT NULL,\n    goals_against  INTEGER NOT NULL,\n    points         INTEGER NOT NULL,\n    champion       INTEGER NOT NULL,\n    finished_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    UNIQUE (user_id, league_id)\n)"
+  ],
+  [
+   "table",
+   "squad_players",
+   "squad_players",
+   "CREATE TABLE squad_players (\n    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    player_id     INTEGER NOT NULL REFERENCES players(id),\n    bought_price  REAL NOT NULL,\n    PRIMARY KEY (user_id, player_id)\n)"
+  ],
+  [
+   "table",
+   "tactical_decisions",
+   "tactical_decisions",
+   "CREATE TABLE tactical_decisions (   -- foundation for crowd statistics later [v4]\n    id                  INTEGER PRIMARY KEY AUTOINCREMENT,\n    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    fixture_id          INTEGER NOT NULL REFERENCES fixtures(id) ON DELETE CASCADE,\n    phase               TEXT NOT NULL CHECK (phase IN ('pre', 'live')),\n    minute              INTEGER NOT NULL,\n    score_for           INTEGER NOT NULL,\n    score_against       INTEGER NOT NULL,\n    tactics_before      TEXT,\n    tactics_after       TEXT NOT NULL,\n    opponent_style      TEXT,\n    fit_summary         TEXT,\n    options_offered     TEXT,\n    option_chosen       TEXT,\n    followed_assistant  INTEGER,\n    outcome             TEXT,                          -- W / D / L, filled in at full time\n    evaluation          TEXT,                          -- JSON: expected result of every option [v5]\n    momentum            REAL,                          -- momentum given for this call [v5]\n    created_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  [
+   "table",
+   "teams",
+   "teams",
+   "CREATE TABLE teams (\n    id           INTEGER PRIMARY KEY,\n    name         TEXT NOT NULL UNIQUE,\n    league_id    INTEGER NOT NULL REFERENCES leagues(id),\n    avg_overall  REAL NOT NULL         -- mean overall of the 11 best players (0-100)\n)"
+  ],
+  [
+   "table",
+   "users",
+   "users",
+   "CREATE TABLE users (\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    username       TEXT NOT NULL UNIQUE COLLATE NOCASE,\n    password_hash  TEXT NOT NULL,\n    club_name      TEXT NOT NULL,\n    budget         REAL NOT NULL DEFAULT 100.0,   -- money left, in millions\n    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ]
+ ]
+}

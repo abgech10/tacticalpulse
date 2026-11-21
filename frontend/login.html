@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account" aria-current="page">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="sim-heading">
+      <h1>Your club starts here</h1>
+      <p>Sign in to manage your squad and league, or create a club with a 100.0M budget.</p>
+    </header>
+    <div class="mg-two">
+      <section class="sim-card" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in</h2>
+        <div id="login-error" class="sim-error" role="alert" hidden></div>
+        <form id="login-form" class="mg-form" novalidate>
+          <label for="login-username">Username</label>
+          <input id="login-username" autocomplete="username" required />
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+          <label class="mg-check"><input id="login-remember" type="checkbox" checked /> Keep me signed in for 30 days</label>
+          <button class="sim-btn" type="submit">Sign in</button>
+        </form>
+      </section>
+      <section class="sim-card" aria-labelledby="register-title">
+        <h2 id="register-title">Create your club</h2>
+        <div id="register-error" class="sim-error" role="alert" hidden></div>
+        <form id="register-form" class="mg-form" novalidate>
+          <label for="reg-username">Username <span class="sim-muted">(3-20 letters, numbers or _)</span></label>
+          <input id="reg-username" autocomplete="username" required />
+          <label for="reg-club">Club name</label>
+          <input id="reg-club" maxlength="30" placeholder="e.g. Red Devils XI" required />
+          <label for="reg-password">Password <span class="sim-muted">(at least 6 characters)</span></label>
+          <input id="reg-password" type="password" autocomplete="new-password" required />
+          <label class="mg-check"><input id="reg-remember" type="checkbox" checked /> Keep me signed in for 30 days</label>
+          <button class="sim-btn" type="submit">Create club</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

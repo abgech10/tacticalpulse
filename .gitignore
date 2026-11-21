@@ -1,0 +1,10 @@
+backend/db/football.db
+backend/db/secret_key
+recruitment/data/
+*.db
+*.db-journal
+secret_key
+.env
+.venv/
+__pycache__/
+*.pyc

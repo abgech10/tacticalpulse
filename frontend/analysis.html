@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analysis | The Football Analysis</title>
+  <link rel="icon" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <a class="logo" href="index.html">The Football Analysis</a>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="squad.html">My Team</a></li>
+      <li><a href="league.html">League</a></li>
+      <li><a href="recruitment.html">Recruitment</a></li>
+      <li><a href="analysis.html" aria-current="page">Analysis</a></li>
+      <li><a href="lifescore.html">Live Score</a></li>
+      <li><a href="articles.html">Articles</a></li>
+      <li><a href="message.html">Messages</a></li>
+      <li><a href="login.html" id="nav-account">Sign in</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="container sim-page">
+    <header class="sim-heading an-heading">
+      <div>
+        <h1>Analysis</h1>
+        <p id="an-subtitle">Your season, match by match.</p>
+      </div>
+      <label class="an-season-pick" id="an-season-wrap" hidden>
+        <span>Season</span>
+        <select id="an-season"></select>
+      </label>
+    </header>
+
+    <section class="sim-card an-empty" id="an-empty" hidden>
+      <h2>No season yet</h2>
+      <p id="an-empty-text">Once you play a league match, your results, table position, goals and tactics show up here.</p>
+      <div class="mg-actions an-empty-actions"><a class="sim-btn" href="league.html">Go to my league</a></div>
+    </section>
+
+    <div id="an-season-view" class="an-view" hidden>
+      <section class="sim-card" aria-labelledby="an-sum-title">
+        <h2 id="an-sum-title">Season so far</h2>
+        <div class="mg-honours-top an-tiles" id="an-tiles"></div>
+        <h3 class="mg-sub" id="an-results-title">Results in order</h3>
+        <ol class="an-results" id="an-results" aria-labelledby="an-results-title"></ol>
+      </section>
+
+      <div class="mg-two">
+        <section class="sim-card an-chart-card" aria-labelledby="an-pos-title">
+          <h2 id="an-pos-title">League position after each matchday</h2>
+          <p class="sim-small sim-muted" id="an-pos-sub"></p>
+          <div class="an-chart-wrap">
+            <svg id="an-pos" class="an-chart" viewBox="0 0 640 260" role="img" aria-labelledby="an-pos-title an-pos-sub"></svg>
+          </div>
+        </section>
+        <section class="sim-card an-chart-card" aria-labelledby="an-goals-title">
+          <h2 id="an-goals-title">Goals for and against, per match</h2>
+          <p class="sim-small sim-muted" id="an-goals-sub"></p>
+          <ul class="an-legend" aria-label="Legend">
+            <li><span class="an-key an-key-for" aria-hidden="true"></span>Goals for</li>
+            <li><span class="an-key an-key-against" aria-hidden="true"></span>Goals against</li>
+          </ul>
+          <div class="an-chart-wrap">
+            <svg id="an-goals" class="an-chart" viewBox="0 0 640 240" role="img" aria-labelledby="an-goals-title an-goals-sub"></svg>
+          </div>
+        </section>
+      </div>
+
+      <section class="sim-card" aria-labelledby="an-table-title">
+        <h2 id="an-table-title">Match by match, with the tactics you used</h2>
+        <p class="sim-small sim-muted">Tactics at kickoff and live calls come from your decision log. Each row opens the match report.</p>
+        <div class="mg-table-wrap">
+          <table class="mg-table an-table">
+            <thead>
+              <tr><th scope="col">MD</th><th scope="col">Opponent</th><th scope="col">Result</th>
+                <th scope="col" class="num">Position</th><th scope="col" class="num">Points</th>
+                <th scope="col" class="num">Goals (total)</th><th scope="col">Formation</th>
+                <th scope="col">Tactics at kickoff</th><th scope="col">Live calls</th></tr>
+            </thead>
+            <tbody id="an-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="an-tip" id="an-tip" role="tooltip" hidden></div>
+
+    <section class="sim-card" id="yt-section" aria-labelledby="yt-title">
+      <h2 id="yt-title">Z Football Analysis: latest videos</h2>
+      <p class="sim-small sim-muted">Tactical breakdowns and match insights.</p>
+      <div class="an-video">
+        <iframe
+          src="https://www.youtube.com/embed/videoseries?list=PLyEeZC1tX9viaGgz-AQKkmird7cwk_2ow"
+          title="Z Football Analysis: latest videos"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Football Platform &middot; Player data: FIFA 21</p>
+    <p class="build-tag">Build v6-C8c</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/analysis.js"></script>
+</body>
+</html>
