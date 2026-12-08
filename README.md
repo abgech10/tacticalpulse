@@ -70,64 +70,6 @@ user, which is not root). On its first contact with the web app the recruitment 
 rows (scores, versions, syncs, shortlists and notes) from `football.db` into `recruitment.db` and logs
 `Recruitment rows copied from football.db (kept there): {...}`; `football.db` keeps them (see v6-C8 below).
 
-## Run it without Docker (two terminals)
-
-```powershell
-pip install -r requirements-dev.txt          # both services and the tests, once
-
-# terminal 1: the recruitment service (port 5001)
-$env:TFA_INTERNAL_SECRET = "the-same-long-random-value-in-both-terminals"
-python -m recruitment
-
-# terminal 2: the web app (port 5000)
-$env:TFA_INTERNAL_SECRET = "the-same-long-random-value-in-both-terminals"
-python run.py
-```
-
-(bash: `export TFA_INTERNAL_SECRET=...`). Open <http://127.0.0.1:5000>. The web app keeps `backend/db/football.db`
-(built from `dataset/dataset/players_21.csv` on the first start) and the recruitment service
-`recruitment/data/recruitment.db`. Started without the recruitment service, or without the secret, the site works and
-the Recruitment page says it is temporarily unavailable. To rebuild the web app's database manually:
-`python -m backend.db.seed_from_csv --force` (this deletes all accounts and leagues).
-
-### Upgrading on Windows (PowerShell), keeping your accounts
-
-Every command runs from the **inner** `tfa_website` folder, the one that holds `run.py` and `requirements.txt`.
-
-```powershell
-# 1. Extract the new zip to a NEW folder (the zip holds a tfa_website folder)
-Expand-Archive -Path "$HOME\Downloads\tfa_v6C8c.zip" -DestinationPath "$HOME\TacticalPulse\v6C8c"
-# 2. Stop the old server: click its PowerShell window and press Ctrl+C
-# 3. Copy the database and the session key from the previous folder (change OLD to your previous folder)
-$OLD = "$HOME\TacticalPulse\v6C8b\tfa_website"
-$NEW = "$HOME\TacticalPulse\v6C8c\tfa_website"
-Copy-Item "$OLD\backend\db\football.db" "$NEW\backend\db\"
-Copy-Item "$OLD\backend\db\secret_key"  "$NEW\backend\db\"
-#    Coming from v6-C8 or v6-C8b, also copy the recruitment service's database (its scores, shortlists and notes)
-if (Test-Path "$OLD\recruitment\data\recruitment.db") {
-  New-Item -ItemType Directory -Force "$NEW\recruitment\data" | Out-Null
-  Copy-Item "$OLD\recruitment\data\recruitment.db" "$NEW\recruitment\data\" }
-# 4. Start both services from the inner folder, as above (or use Docker and the steps above)
-cd $NEW
-pip install -r requirements-dev.txt
-```
-
-Every start logs `TacticalPulse build v6-C8c` (web app) and `TacticalPulse recruitment service build v6-C8` (the
-recruitment service did not change in v6-C8b or v6-C8c). Coming from v6-C8b the web app logs once
-`Database upgraded (11->12: one player pool that ages and grows at the season end (new columns on players, leagues and memberships, a pool_history table; 18719 birthdates from the CSV; per-squad growth kept as history, no longer added)); accounts and leagues kept`.
-Before you upgrade, you can check a copy of your database: `python -m tools.verification.c8c_upgrade_check --copy-of <your football.db>`
-(it only reads the file you name). Coming from v6-C8 the web app logs
-`Database upgraded (10->11: team rating at the season start (a new nullable column on season_records; old rows keep NULL)); accounts and leagues kept`
-first.
-Coming from an older build, the first start of the web app also logs `Recruitment tables marked as moved to the recruitment service
-(kept, no longer written)`; the recruitment service then logs the one-time copy. Coming from v6-C7 or v6-C7b the web
-app first logs once
-`Database upgraded (9->10: divisions, friendlies and player growth (new columns and a new table; nothing removed)); accounts and leagues kept`.
-Coming from v6-C2 the line `8->9: email settings ...` comes first.
-From an older build the earlier steps are logged first, one line each (for example
-`7->8: recruitment scores and shortlists` from v6-C5b), and a database from before v6-C2 also logs once
-`Player attributes extended for the tactical roles (N players matched in the CSV); accounts and leagues kept`.
-Never delete `football.db` or `recruitment.db` to "fix" a start: they hold every account and every shortlist.
 
 ## v6-C8c: one player pool that ages and grows at the season end (build v6-C8c)
 
