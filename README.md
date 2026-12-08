@@ -1,4 +1,4 @@
-# The Football Analysis - fantasy football with a match simulation engine
+# TacticalPulse — Football Analytics, Recruitment & Match Simulation Platform
 
 Managers sign in, build a 16-player squad from the FIFA 21 database with a 100.0M budget, join a league of
 8 clubs in their division (A to E), set their lineup and play their matches with the simulation engine, live or
