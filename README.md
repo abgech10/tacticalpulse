@@ -3,9 +3,7 @@
 Managers sign in, build a 16-player squad from the FIFA 21 database with a 100.0M budget, join a league of
 8 clubs in their division (A to E), set their lineup and play their matches with the simulation engine, live or
 instantly. The table and messages update after every match; players grow and age between seasons. My Team is home:
-its Simulate button plays the next league match, or else a friendly against a bot. (The Simulation page, custom
-championships and email sending were removed in v6-C7d.)
-
+its Simulate button plays the next league match, or else a friendly against a bot. 
 Since v6-C8 the site runs as **two services**, each with its own database: the **web app** (everything you see, port
 5000, `football.db`) and the **recruitment service** (the Recruitment page's data, port 5001, `recruitment.db`). The
 browser only talks to the web app, which forwards Recruitment's requests. The two services sign their calls to each
